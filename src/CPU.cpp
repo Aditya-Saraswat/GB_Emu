@@ -102,6 +102,36 @@ uint8_t CPU::step() {
     return static_cast<uint8_t>(cycles + extraCycles);
 }
 
+uint8_t CPU::execute(const uint8_t opcode) {
+    const uint8_t x = (opcode >> 6) & 0x03;
+    const uint8_t y = (opcode >> 3) & 0x07;
+    const uint8_t z = opcode & 0x07;
+    const uint8_t p = y >> 1;
+    const uint8_t q = y & 0x01;
+
+    //working on this
+}
+
+uint8_t CPU::executeCB(const uint8_t opcode) {
+    const uint8_t x = (opcode >> 6) & 0x03;
+    const uint8_t y = (opcode >> 3) & 0x07;
+    const uint8_t z = opcode & 0x07;
+
+    const uint8_t val = read_r(z);
+
+    switch (x) {
+        case 0: write_r(z, exec_rot_shift(y, val)); break; // RLC..SRL
+        case 1: alu_bit(y, val); break;                    // BIT y, r[z] (no write-back)
+        case 2: write_r(z, val & ~static_cast<uint8_t>(1u << y)); break;       // RES y, r[z]
+        case 3: write_r(z, val | static_cast<uint8_t>(1u << y)); break;        // SET y, r[z]
+        default: throw std::runtime_error("Invalid instruction");
+    }
+
+    if (z == 6 && x == 1) return 12;
+    else if (z == 6) return 16;
+    else return 8;
+}
+
 uint16_t CPU::getAF() const {
     return static_cast<uint16_t>((static_cast<uint16_t>(A) << 8) | F);
 }
