@@ -1,6 +1,7 @@
 #include "../include/CPU.hpp"
 #include "../include/Bus.hpp"
 #include <bit>
+#include <stdexcept>
 
 static constexpr uint16_t IE_addr = 0xFFFF;
 static constexpr uint16_t IF_addr = 0xFF0F;

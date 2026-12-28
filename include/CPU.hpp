@@ -40,9 +40,6 @@ private:
         C = 1 << 4
     };
 
-    static const std::array<OpCodeEntry, 256> baseTable;
-    static const std::array<OpCodeEntry, 256> cb_baseTable;
-
 public:
     explicit CPU(Bus& bus);
     ~CPU();
