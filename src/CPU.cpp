@@ -73,12 +73,8 @@ uint8_t CPU::step() {
     // 6. Fetch, decode, and execute
     currentOpcode = fetch8();
 
-    uint8_t cycles;
-
-    if (opcode != 0xCB) {
-        const auto& entry = baseTable[opcode];
-        (this->*entry.execute)();
-        cycles = entry.ticks;
+    if (currentOpcode != 0xCB) {
+        cycles = execute(currentOpcode);
     } else {
         const uint8_t cb_opcode = m_bus.read(PC);
         // HALT bug: fail to increment PC for this single byte fetch
