@@ -43,6 +43,9 @@ public:
     ~CPU();
 
     uint8_t handleInterrupts();
+    void haltBugHandler();
+    uint8_t fetch8();
+    uint16_t fetch16();
     uint8_t step();
 
     [[nodiscard]] uint16_t getAF() const;
