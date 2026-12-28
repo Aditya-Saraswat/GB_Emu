@@ -76,14 +76,8 @@ uint8_t CPU::step() {
     if (currentOpcode != 0xCB) {
         cycles = execute(currentOpcode);
     } else {
-        const uint8_t cb_opcode = m_bus.read(PC);
-        // HALT bug: fail to increment PC for this single byte fetch
-        if (haltBug) haltBug = false;
-        else PC++;
-
-        const auto& entry = cb_baseTable[cb_opcode];
-        (this->*entry.execute)();
-        cycles = entry.ticks;
+        currentOpcode = fetch8();
+        cycles = executeCB(currentOpcode);
     }
 
     // 7. Apply delayed EI (unless DI canceled imeScheduled during this step)
