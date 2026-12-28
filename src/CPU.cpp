@@ -154,3 +154,118 @@ void CPU::setHL(const uint16_t val) {
     H = static_cast<uint8_t>(val >> 8);
     L = static_cast<uint8_t>(val & 0xFF);
 }
+
+uint8_t CPU::read_r(const uint8_t index) const {
+    switch (index) {
+        case 0:
+            return B;
+        case 1:
+            return C;
+        case 2:
+            return D;
+        case 3:
+            return E;
+        case 4:
+            return H;
+        case 5:
+            return L;
+        case 6:
+            return m_bus.read(getHL());
+        case 7:
+            return A;
+        default:
+            throw std::runtime_error("Invalid instruction");
+    }
+}
+
+void CPU::write_r(const uint8_t index, const uint8_t value) {
+    switch (index) {
+        case 0:
+            B = value;
+            break;
+        case 1:
+            C = value;
+            break;
+        case 2:
+            D = value;
+            break;
+        case 3:
+            E = value;
+            break;
+        case 4:
+            H = value;
+            break;
+        case 5:
+            L = value;
+            break;
+        case 6:
+            return m_bus.write(getHL(),value);
+        case 7:
+            A = value;
+            break;
+        default:
+            throw std::runtime_error("Invalid instruction");
+    }
+}
+
+void CPU::alu_bit(const uint8_t bit, const uint8_t val) {
+    // Z = isZero, N = 0, H = 1, C = unchanged
+    setFlag(Flag::H,true);
+    setFlag(Flag::N,false);
+    setFlag(Flag::Z, (val & (1u << bit)) ? false : true);
+}
+
+uint8_t CPU::exec_rot_shift(const uint8_t op, const uint8_t val) {
+    const auto oldCarry = static_cast<uint8_t>(getFlag(Flag::C));
+    uint8_t res = 0;
+    uint8_t newCarry = 0;
+
+    switch (op & 0x07) {
+        case 0: // RLC: Rotate Left Circular
+            newCarry = (val >> 7) & 0x01;
+            res = static_cast<uint8_t>((val << 1) | newCarry);
+            break;
+
+        case 1: // RRC: Rotate Right Circular
+            newCarry = val & 0x01;
+            res = static_cast<uint8_t>((val >> 1) | (newCarry << 7));
+            break;
+
+        case 2: // RL: Rotate Left through Carry
+            newCarry = (val >> 7) & 0x01;
+            res = static_cast<uint8_t>((val << 1) | oldCarry);
+            break;
+
+        case 3: // RR: Rotate Right through Carry
+            newCarry = val & 0x01;
+            res = static_cast<uint8_t>((val >> 1) | (oldCarry << 7));
+            break;
+
+        case 4: // SLA: Shift Left Arithmetic
+            newCarry = (val >> 7) & 0x01;
+            res = static_cast<uint8_t>(val << 1);
+            break;
+
+        case 5: // SRA: Shift Right Arithmetic
+            newCarry = val & 0x01;
+            res = static_cast<uint8_t>((val >> 1) | (val & 0x80));
+            break;
+
+        case 6: // SWAP: Swap upper and lower nibbles
+            newCarry = 0;
+            res = static_cast<uint8_t>((val << 4) | (val >> 4));
+            break;
+
+        case 7: // SRL: Shift Right Logical
+            newCarry = val & 0x01;
+            res = static_cast<uint8_t>(val >> 1);
+            break;
+
+        default:
+            throw std::runtime_error("Invalid instruction");
+    }
+
+    // Z = (res == 0), N = 0, H = 0, C = newCarry
+    F = static_cast<uint8_t>((res == 0 ? 0x80 : 0x00) | (newCarry ? 0x10 : 0x00));
+    return res;
+}
