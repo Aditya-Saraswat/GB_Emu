@@ -24,6 +24,10 @@ private:
     uint8_t m_IF{0};
     uint8_t pending{0};
     bool haltBug{false};
+    uint8_t currentOpcode{0};
+
+    uint8_t extraCycles{0};
+    uint8_t cycles{0};
 
     bool halted = false;
     bool IME = false;
