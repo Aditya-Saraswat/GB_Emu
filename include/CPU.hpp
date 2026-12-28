@@ -33,10 +33,11 @@ private:
     bool IME = false;
     bool imeScheduled = false;
 
-    struct OpCodeEntry {
-        const char* disassembly;
-        uint8_t ticks;
-        void (CPU::*execute)();
+    enum class Flag : uint8_t {
+        Z = 1 << 7,
+        N = 1 << 6,
+        H = 1 << 5,
+        C = 1 << 4
     };
 
     static const std::array<OpCodeEntry, 256> baseTable;
