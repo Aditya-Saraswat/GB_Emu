@@ -68,7 +68,7 @@ uint8_t CPU::step() {
 
     // 5. Snapshot EI delay before executing the next instruction
     const bool enableImeAfter = imeScheduled;
-    uint8_t extraCycles = 0;
+    extraCycles = 0;
 
     // 6. Fetch, decode, and execute
     const uint8_t opcode = m_bus.read(PC);
