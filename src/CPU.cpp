@@ -27,6 +27,24 @@ uint8_t CPU::handleInterrupts() {
     return 20;
 }
 
+void CPU::haltBugHandler() {
+    // HALT bug: fail to increment PC for this single byte fetch
+    if (haltBug) haltBug = false;
+    else PC++;
+}
+
+uint8_t CPU::fetch8() {
+    const uint8_t opcode = m_bus.read(PC);
+    haltBugHandler();
+    return opcode;
+}
+
+uint16_t CPU::fetch16() {
+    const uint8_t lo = fetch8();
+    const uint8_t high = fetch8();
+    return static_cast<uint16_t>((high << 8) | lo);
+}
+
 uint8_t CPU::step() {
     // 1. Sample interrupt state before doing anything
     m_IE = m_bus.read(IE_addr);
