@@ -71,10 +71,7 @@ uint8_t CPU::step() {
     extraCycles = 0;
 
     // 6. Fetch, decode, and execute
-    const uint8_t opcode = m_bus.read(PC);
-    // HALT bug: fail to increment PC for this single byte fetch
-    if (haltBug) haltBug = false;
-    else PC++;
+    currentOpcode = fetch8();
 
     uint8_t cycles;
 
