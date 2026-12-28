@@ -26,7 +26,6 @@ private:
     bool haltBug{false};
     uint8_t currentOpcode{0};
 
-    uint8_t extraCycles{0};
     uint8_t cycles{0};
 
     bool halted = false;
@@ -62,12 +61,30 @@ public:
     [[nodiscard]] uint16_t getHL() const;
     void setHL(uint16_t val);
 
+    [[nodiscard]] bool getFlag(Flag f) const {return (F & static_cast<uint8_t>(f)) != 0;}
+    void setFlag(Flag f, const bool val) {if (val) F |= static_cast<uint8_t>(f); else F &= ~static_cast<uint8_t>(f);}
+
     [[nodiscard]] uint8_t read_r(uint8_t index) const;
     void write_r(uint8_t index, uint8_t value);
 
     void alu_bit(uint8_t bit, uint8_t val);
     uint8_t exec_rot_shift(uint8_t op, uint8_t val);
 
-    [[nodiscard]] bool getFlag(Flag f) const {return (F & static_cast<uint8_t>(f)) != 0;}
-    void setFlag(Flag f, const bool val) {if (val) F |= static_cast<uint8_t>(f); else F &= ~static_cast<uint8_t>(f);}
+    [[nodiscard]] uint16_t read_rp(uint8_t index) const;
+    void write_rp(uint8_t index, uint16_t val);
+
+    [[nodiscard]] uint16_t read_rp2(uint8_t index) const;
+    void write_rp2(uint8_t index, uint16_t val);
+
+    void push16(uint16_t val);
+    uint16_t pop16();
+    [[nodiscard]] bool check_cc(uint8_t cc) const;
+
+    void alu_op(uint8_t op, uint8_t val);
+    uint8_t alu_inc8(uint8_t val);
+    uint8_t alu_dec8(uint8_t val);
+    void alu_daa();
+    void alu_add_hl(uint16_t val);
+    uint16_t alu_add_sp_e8(int8_t offset);
+
 };
