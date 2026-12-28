@@ -48,6 +48,9 @@ public:
     uint16_t fetch16();
     uint8_t step();
 
+    uint8_t execute(uint8_t opcode);
+    uint8_t executeCB(uint8_t opcode);
+
     [[nodiscard]] uint16_t getAF() const;
     void setAF(uint16_t val);
     [[nodiscard]] uint16_t getBC() const;
