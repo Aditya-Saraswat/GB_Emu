@@ -16,7 +16,6 @@ add_executable(gb_emu
         src/CPU.cpp
         src/PPU.cpp
         src/Timer.cpp
-        src/CPU_Instructions.cpp
 )
 
 target_include_directories(gb_emu PRIVATE include)

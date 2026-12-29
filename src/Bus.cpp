@@ -6,6 +6,11 @@
 Bus::Bus(Cartridge& cart) : m_cartridge(cart) {}
 Bus::~Bus() = default;
 
+void Bus::tick(const uint8_t tCycles) {
+    // tick tCycles times and set interrupt at timer bit(if any)
+    if (m_timer.tick(tCycles)) io[0x0F] |= 0x04; //timer bit = 2nd
+}
+
 uint8_t Bus::read(const uint16_t addr) const {
     if(addr<0x8000){
         return m_cartridge.readROM(addr);
@@ -29,11 +34,14 @@ uint8_t Bus::read(const uint16_t addr) const {
         return 0xFF;
     }
     else if (addr<0xFF80) { //IO-registers
-        if (addr==0xFF01 || addr==0xFF02) {
+        if (addr==0xFF01 || addr==0xFF02 || addr==0xFF0F) {
             return io[addr-0xFF00];
         }
-        else if (addr==0xFF0F) {
-            return io[addr];
+        else if (addr>=0xFF04 && addr<=0xFF07) {
+            return m_timer.read(addr);
+        }
+        else if (addr == 0xFF44) {
+            return 0x90; // Temporary VBlank stub for Blargg test ROMs
         }
         else {
             return 0xFF;
@@ -75,7 +83,7 @@ void Bus::write(const uint16_t addr, const uint8_t val) {
     }
     else if (addr<0xFF00) {}
     else if (addr<0xFF80) {
-        if (addr==0xFF01) {
+        if (addr==0xFF01 || addr==0xFF0F) {
             io[addr-0xFF00] = val;
         }
         else if (addr==0xFF02) {
@@ -85,8 +93,13 @@ void Bus::write(const uint16_t addr, const uint8_t val) {
                 io[addr-0xFF00] = val & 0x7f;
             }
         }
-        else if (addr==0xFF0F) {
-            io[addr] = val;
+        else if (addr>=0xFF04 && addr<=0xFF07) {
+            // writing checks irq because writing can increment TIMA which can inturn overflow and cause an interrupt
+            bool irq = false;
+            m_timer.write(addr, val, irq);
+            if (irq) {
+                io[0x0F] |= 0x04; // Set Bit 2 (Timer) in IF
+            }
         }
     }
     else if (addr<0xFFFF) {
@@ -103,3 +116,4 @@ void Bus::write16(const uint16_t addr, const uint16_t val) {
     write(addr, lo);
     write(addr + 1, hi);
 }
+
